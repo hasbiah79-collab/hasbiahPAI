@@ -7,7 +7,7 @@
 <title>Ruang Hikmah · Belajar PAI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Fraunces:ital,wght@1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Fraunces:ital,wght@1,600&family=DM+Sans:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--g1:#7B9268;--g2:#9CB687;--y1:#F2F098;--y2:#FBF9CA;--paper:#FEFDEB;--ink:#1c2615;--deep:#2f4025;--mute:#4d5c40}
 *{box-sizing:border-box}
@@ -78,6 +78,11 @@ dialog::backdrop{background:rgba(47,64,37,.55)}
 .gb h3{font-size:18px;color:var(--deep)}.gb p{margin:0;color:var(--mute);font-size:14px}
 .grid .gc{margin:0}
 .opt.sel{background:var(--y1)}.opt:disabled{cursor:default}
+.ar{font:400 30px/2.1 Amiri,"Scheherazade New","Traditional Arabic",serif;background:var(--paper);border:2px solid var(--deep);border-radius:14px;padding:10px 18px;margin:10px 0}
+.prog{height:10px;background:var(--paper);border:2px solid var(--deep);border-radius:99px;overflow:hidden;margin:16px 0}
+.prog div{height:100%;background:var(--g1);transition:width .3s}
+.bin{min-height:70px;background:var(--paper)}
+.btn:disabled{opacity:.4;cursor:default}
 @media(max-width:900px){body{padding:0}.app{grid-template-columns:1fr;border-radius:0;border:0;box-shadow:none}
 nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:2px solid var(--deep);padding:8px}nav .logo{display:none}nav button{min-width:58px}
 aside{border-left:0;border-top:2px solid var(--deep)}}
@@ -227,17 +232,17 @@ QUIZ.push(
 let tab="m";
 function bab(i,t){
   if(t)tab=t;const b=BAB[i],qi=QUIZ.findIndex(q=>q.b===i);
-  const tabs=[["m","Materi",3],["g","Game",3],["k","Kuis",1],["t","Tujuan",4]];
+  const tabs=[["m","Materi",RICH[i]?RICH[i].length:3],["g","Game",4+(CLS[i]?1:0)+(CASE[i]?1:0)],["k","Kuis",1],["t","Tujuan",4]];
   const card=(h,p,bt,g)=>'<article class="gc"><div class="chk"></div><div class="gb"><h3>'+h+'</h3><p>'+p+'</p>'+(bt?'<button class="btn" data-g="'+g+'">'+bt+'</button>':'')+'</div></article>';
   let body="";
-  if(tab==="m")body=MAT[i].map(m=>card(m[0],m[1])).join("");
-  if(tab==="g")body=card("Cocokkan istilah","Pasangkan istilah dengan artinya.","Main →","m")+card("Benar atau salah","Tentukan benar atau salahnya.","Main →","t")+card("Kuis bab","Jawab soal dan lihat skormu.","Main →","q");
+  if(tab==="m")body=RICH[i]?'<div id="sv" style="grid-column:1/-1"></div>':MAT[i].map(m=>card(m[0],m[1])).join("");
+  if(tab==="g")body=card("Cocokkan istilah","Pasangkan istilah dengan artinya.","Main →","m")+card("Benar atau salah","Tentukan benar atau salahnya.","Main →","t")+card("Kuis bab","Jawab soal dan lihat skormu.","Main →","q")+card("Kartu hafalan","Balik kartu untuk menghafal istilah.","Main →","f")+(CLS[i]?card(CLS[i].n,"Seret atau ketuk untuk mengelompokkan.","Main →","c"):"")+(CASE[i]?card(CASE[i].n,"Pilih tindakan dan lihat dampaknya.","Main →","s"):"");
   if(tab==="k")body=card("Kuis Bab "+(i+1),"Uji pemahamanmu tentang bab ini.","Mulai →","q");
   if(tab==="t")body=b.p.map((p,k)=>card("TP "+(k+1)+" · "+LB[k],"Murid dapat "+p[0].charAt(0).toLowerCase()+p[0].slice(1)+'<span class="chips">'+[...p[1]].map(c=>"<span>"+DIM[c]+"</span>").join("")+"</span>")).join("");
   main.innerHTML='<button class="back" id="bk">← Kembali ke beranda</button><section class="win"><div class="bar"><i></i><i></i><i></i></div><div class="wb"><span class="num big">'+("0"+(i+1)).slice(-2)+'</span><div><span class="pill">'+b.f+'</span><h1>'+b.t+'</h1><small>'+b.s+'</small></div></div></section><div class="tabs">'+tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'<em>'+x[2]+'</em></button>').join("")+'</div><div class="grid" style="margin-top:14px">'+body+'</div>';
   $("#bk").onclick=()=>go(-1);
-  main.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>bab(i,x.dataset.tab));
-  main.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{const g=x.dataset.g;g==="m"?match(i):g==="t"?quiz({n:"Benar atau salah?",q:TF[i].map(s=>[s[0],["Benar","Salah"],s[1]?0:1,s[1]?"Pernyataan ini benar.":"Pernyataan ini salah."])}):quiz(qi)});
+  if(tab==="m"&&RICH[i])sv(i,0);main.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>bab(i,x.dataset.tab));
+  main.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{const g=x.dataset.g;g==="f"?flash(i):g==="c"?classify(i):g==="s"?kasus(i):g==="m"?match(i):g==="t"?quiz({n:"Benar atau salah?",q:TF[i].map(s=>[s[0],["Benar","Salah"],s[1]?0:1,s[1]?"Pernyataan ini benar.":"Pernyataan ini salah."])}):quiz(qi)});
 }
 function match(i){
   const P=PAIR[i];let sel=null,done=0;const D=P.map((p,k)=>[p[1],k]).sort(()=>Math.random()-.5);
@@ -248,6 +253,59 @@ function match(i){
     if(sel===null){fb.textContent="Pilih istilah di kolom kiri dulu.";return}
     if(+b.dataset.d===sel){const t=dlg.querySelector('[data-t="'+sel+'"]');[t,b].forEach(x=>{x.classList.remove("sel");x.classList.add("ok");x.disabled=true});sel=null;done++;fb.textContent=done===P.length?"Hebat! Semua pasangan benar.":"Tepat."}
     else{fb.textContent="Belum cocok, coba lagi.";sel=null;dlg.querySelectorAll("[data-t]").forEach(x=>x.classList.remove("sel"))}});
+  $("#cl").onclick=()=>dlg.close();if(!dlg.open)dlg.showModal();
+}
+const RICH={0:[
+{k:"Pembuka",t:"Apa itu moderasi beragama?",x:"Bayangkan sebuah timbangan. Moderasi beragama adalah menjaga timbangan itu tetap seimbang: sungguh-sungguh dalam beribadah, tetapi tidak berlebihan dan tidak memaksakan pandangan kepada orang lain. Di bab ini kamu akan membaca ayatnya, memahami artinya, menerapkannya, menganalisis bahayanya, lalu merancang kampanye.",q:["Menurutmu, apa ciri orang yang beragama dengan seimbang?","Ia taat beribadah, ramah pada perbedaan, dan tidak memaksakan pendapatnya."]},
+{k:"Ayat",t:"Q.S. Al-Baqarah/2: 143 (potongan)",a:"وَكَذَٰلِكَ جَعَلْنَاكُمْ أُمَّةً وَسَطًا لِّتَكُونُوا شُهَدَاءَ عَلَى النَّاسِ وَيَكُونَ الرَّسُولُ عَلَيْكُمْ شَهِيدًا",x:"Baca ayatnya dengan pelan, lalu coba artikan sendiri sebelum membuka terjemah.",tr:"“Dan demikian pula Kami telah menjadikan kamu (umat Islam) umat pertengahan agar kamu menjadi saksi atas (perbuatan) manusia dan agar Rasul (Muhammad) menjadi saksi atas (perbuatan) kamu.”"},
+{k:"Kosakata",t:"Mufradat kunci",l:[["وَسَطًا","pertengahan, adil, pilihan"],["أُمَّةً","umat, kelompok"],["شُهَدَاءَ","para saksi"],["جَعَلْنَاكُمْ","Kami menjadikan kamu"]]},
+{k:"Tafsir",t:"Makna “umat pertengahan”",x:"Para mufasir menjelaskan bahwa wasath bermakna adil dan terpilih. Umat Islam diminta berada di tengah di antara dua sikap ekstrem: tidak melampaui batas dan tidak menyepelekan. Karena itu umat Islam layak menjadi saksi atas manusia, sebab kesaksian hanya diterima dari pihak yang adil."},
+{k:"Hadis",t:"Agama itu mudah",a:"إِنَّ الدِّينَ يُسْرٌ وَلَنْ يُشَادَّ الدِّينَ أَحَدٌ إِلَّا غَلَبَهُ",x:"Coba artikan dulu, lalu cocokkan.",tr:"“Sesungguhnya agama itu mudah, dan tidaklah seseorang memberat-beratkan agama kecuali ia akan terkalahkan.” (HR. Bukhari)"},
+{k:"Hadis",t:"Jauhi sikap berlebihan",a:"إِيَّاكُمْ وَالْغُلُوَّ فِي الدِّينِ فَإِنَّمَا أَهْلَكَ مَنْ كَانَ قَبْلَكُمُ الْغُلُوُّ فِي الدِّينِ",tr:"“Jauhilah sikap berlebihan dalam agama, karena yang membinasakan umat sebelum kalian adalah sikap berlebihan dalam agama.” (HR. Ahmad, An-Nasa’i, Ibnu Majah)"},
+{k:"Konsep",t:"Wasathiyah dan empat cirinya",l:[["Tawassuth","mengambil jalan tengah"],["Tawazun","seimbang antara dunia dan akhirat"],["I’tidal","adil dan proporsional"],["Tasamuh","toleran pada perbedaan"]]},
+{k:"Konsep",t:"Dua sisi yang perlu dihindari",l:[["Ghuluw","berlebihan: memaksakan pendapat, mudah menyalahkan, menolak perbedaan"],["Tafrith","meremehkan: abai pada kewajiban dan nilai agama"],["Wasathiyah","berada di antara keduanya"]]},
+{k:"Cinta tanah air",t:"Beragama dan berbangsa",x:"Indonesia majemuk: banyak suku, bahasa, dan agama. Moderasi mendorong kita menjaga persatuan, menaati aturan yang adil, menghormati tetangga yang berbeda keyakinan, dan ikut membangun lingkungan. Cinta tanah air diwujudkan lewat sikap dan karya, bukan sekadar ucapan.",q:["Sebutkan satu contoh nyata cinta tanah air di sekolahmu.","Misalnya menjaga kebersihan kelas, menghormati teman berbeda suku atau agama, dan menaati tata tertib."]},
+{k:"Rangkuman",t:"Yang perlu kamu ingat",l:[["Ayat","Umat Islam adalah umat pertengahan (wasath)"],["Hadis","Agama itu mudah; jauhi sikap berlebihan"],["Sikap","Seimbang, adil, toleran, cinta tanah air"]]}
+]};
+const CLS={0:{n:"Kelompokkan sikap",a:"Moderat",b:"Ekstrem",it:[["Menghargai teman yang berbeda pendapat",0],["Memaksakan pendapat dengan ancaman",1],["Beribadah sungguh-sungguh sambil ramah pada tetangga",0],["Mudah menyalahkan dan mengafirkan orang lain",1],["Menjaga persatuan dalam kemajemukan",0],["Menolak bergaul dengan yang berbeda keyakinan",1]]}};
+const CASE={0:{n:"Studi kasus: perbedaan di kelas",s:"Di kelasmu ada teman berbeda agama. Saat kerja kelompok, seorang temanmu berkata, “Aku tidak mau sekelompok dengan dia.” Apa yang kamu lakukan?",o:[["Ikut menolak agar tidak ribut",0,"Ikut menolak justru memperkuat perpecahan."],["Mengajak berdiskusi dan mengingatkan bahwa bekerja sama itu baik",1,"Tepat. Ini sikap tasamuh dan menjaga persatuan."],["Memarahinya di depan kelas",0,"Mencegah keburukan perlu cara santun, bukan mempermalukan."]]}};
+function sv(i,k){
+  const S=RICH[i],s=S[k],el=$("#sv");
+  el.innerHTML='<div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="wb" style="display:block"><span class="pill">'+s.k+' · '+(k+1)+' dari '+S.length+'</span><h2 style="margin:10px 0;font-size:24px">'+s.t+'</h2>'+
+  (s.a?'<p class="ar" lang="ar" dir="rtl">'+s.a+'</p>':'')+(s.x?'<p>'+s.x+'</p>':'')+
+  (s.l?s.l.map(r=>'<div class="row" style="justify-content:flex-start;gap:14px"><b style="min-width:110px;font-size:15px">'+r[0]+'</b><span>'+r[1]+'</span></div>').join(""):'')+
+  (s.q?'<p><b>Coba jawab: '+s.q[0]+'</b></p>':'')+
+  (s.tr||s.q?'<button class="btn" id="rv">'+(s.q?'Lihat jawaban':'Tampilkan terjemah')+'</button><p id="tr" hidden style="margin-top:10px"><b>'+(s.tr||s.q[1])+'</b></p>':'')+
+  '<div class="prog"><div style="width:'+Math.round((k+1)/S.length*100)+'%"></div></div><button class="btn" id="pv" '+(k?'':'disabled')+'>← Sebelumnya</button> <button class="btn" id="nx" '+(k<S.length-1?'':'disabled')+'>Berikutnya →</button></div></div>';
+  const r=$("#rv");if(r)r.onclick=()=>{$("#tr").hidden=false;r.hidden=true};
+  $("#pv").onclick=()=>sv(i,k-1);$("#nx").onclick=()=>sv(i,k+1);
+}
+function flash(i){
+  const P=PAIR[i];let k=0,f=false;
+  function show(){
+    dlg.innerHTML='<h3>Kartu hafalan</h3><p><small>Kartu '+(k+1)+' dari '+P.length+'. Ketuk kartu untuk membalik.</small></p><button class="opt" id="fc" style="min-height:110px;font-size:20px;text-align:center;background:'+(f?'var(--g2)':'var(--y1)')+'">'+(f?P[k][1]:P[k][0])+'</button><button class="btn" id="pv">←</button> <button class="btn" id="nx">→</button> <button class="btn" id="cl" style="background:none;color:var(--deep)">Tutup</button>';
+    $("#fc").onclick=()=>{f=!f;show()};$("#pv").onclick=()=>{k=(k+P.length-1)%P.length;f=false;show()};$("#nx").onclick=()=>{k=(k+1)%P.length;f=false;show()};$("#cl").onclick=()=>dlg.close();
+  }
+  show();if(!dlg.open)dlg.showModal();
+}
+function classify(i){
+  const C=CLS[i];let sel=null,ok=0;
+  dlg.innerHTML='<h3>'+C.n+'</h3><p><small>Seret kartu ke kolom yang tepat, atau ketuk kartu lalu ketuk kolom.</small></p><div>'+C.it.map((x,k)=>'<button class="opt" draggable="true" data-k="'+k+'">'+x[0]+'</button>').join("")+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="opt bin" data-b="0"><b>'+C.a+'</b></div><div class="opt bin" data-b="1"><b>'+C.b+'</b></div></div><div class="fb" aria-live="polite"></div><button class="btn" id="cl">Tutup</button>';
+  const fb=dlg.querySelector(".fb");
+  function drop(k,b){
+    const btn=dlg.querySelector('[data-k="'+k+'"]');if(!btn||btn.disabled)return;
+    if(C.it[k][1]===b){btn.draggable=false;btn.disabled=true;btn.classList.remove("sel");btn.classList.add("ok");dlg.querySelector('[data-b="'+b+'"]').appendChild(btn);ok++;fb.textContent=ok===C.it.length?"Hebat! Semua tepat.":"Tepat."}
+    else fb.textContent="Belum tepat, coba kolom lainnya.";
+    sel=null;
+  }
+  dlg.querySelectorAll("[data-k]").forEach(b=>{b.onclick=()=>{dlg.querySelectorAll("[data-k]").forEach(x=>x.classList.remove("sel"));sel=+b.dataset.k;b.classList.add("sel")};b.ondragstart=e=>e.dataTransfer.setData("text",b.dataset.k)});
+  dlg.querySelectorAll("[data-b]").forEach(z=>{z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();drop(+e.dataTransfer.getData("text"),+z.dataset.b)};z.onclick=()=>{if(sel!==null)drop(sel,+z.dataset.b)}});
+  $("#cl").onclick=()=>dlg.close();if(!dlg.open)dlg.showModal();
+}
+function kasus(i){
+  const K=CASE[i];
+  dlg.innerHTML='<h3>'+K.n+'</h3><p>'+K.s+'</p>'+K.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+o[0]+'</button>').join("")+'<div class="fb" aria-live="polite"></div><button class="btn" id="cl">Tutup</button>';
+  dlg.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=K.o[+b.dataset.k];b.classList.add(o[1]?"ok":"no");dlg.querySelector(".fb").textContent=o[2]});
   $("#cl").onclick=()=>dlg.close();if(!dlg.open)dlg.showModal();
 }
 function go(i){tab="m";buildNav(i);i<0?home():bab(i);scrollTo(0,0)}
